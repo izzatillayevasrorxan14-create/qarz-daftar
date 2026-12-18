@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Qarz daftari</title>
+<meta name="description" content="Do’stlar orasidagi qarzlarni yozib boring: muddat, qisman to’lov, kredit jadvali va eslatma matni.">
+<meta name="theme-color" content="#16204A">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F3F6FA; --surface:#FFFFFF; --ink:#16204A; --muted:#5B6585;
+  --line:#D9DFEC; --owed:#1C8C86; --owe:#C93C63; --accent:#F2B632; --on-accent:#16204A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1530; --surface:#182046; --ink:#EEF1FB; --muted:#9AA4C9;
+    --line:#2B3566; --owed:#4CCBC3; --owe:#FF7A9C; --accent:#F2B632; --on-accent:#16204A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1530; --surface:#182046; --ink:#EEF1FB; --muted:#9AA4C9;
+  --line:#2B3566; --owed:#4CCBC3; --owe:#FF7A9C; --accent:#F2B632; --on-accent:#16204A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:2.4rem;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px}
+.balance{background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;margin-bottom:20px}
+.balance .big{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.balance .row{display:flex;gap:24px;margin-top:12px;flex-wrap:wrap;font-size:.95rem}
+.balance .row b{display:block;font-size:1.15rem}
+.pos{color:var(--owed)} .neg{color:var(--owe)}
+.balance .pos{color:#6FE3DB} .balance .neg{color:#FF9DB5}
+.balance .row.month{border-top:1px solid rgba(255,255,255,.25);padding-top:12px;font-size:.88rem}
+form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;margin-bottom:24px}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dir label{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-weight:600}
+.dir input{position:absolute;opacity:0}
+.dir input:checked+span{color:var(--ink)}
+.dir label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.dir label:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.add{font:inherit;font-weight:800;background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:13px;cursor:pointer}
+.err{color:var(--owe);min-height:1.2em;margin:0;font-size:.9rem}
+h2{font-size:1.2rem;margin:24px 0 10px}
+.person{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.person header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.person h3{margin:0;font-size:1.15rem}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;padding:2px 10px;margin-left:6px}
+.amt{font-weight:800;font-size:1.1rem}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.item.paid .t{text-decoration:line-through;color:var(--muted)}
+.item .d{color:var(--muted);font-size:.85rem}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.acts button{font:inherit;font-size:.85rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:20px;text-align:center}
+.theme{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+input[type=date]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.dl{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+.main{flex:1;min-width:0}
+.late{color:var(--owe);font-weight:600}
+.paidline{margin-top:4px;font-size:.9rem;color:var(--muted)}
+.paidline b{color:var(--ink)}
+.paidline input{width:9em;padding:6px 10px;font-size:.9rem}
+.lnk{font:inherit;font-size:.85rem;background:none;border:0;color:var(--owed);text-decoration:underline;cursor:pointer;padding:0}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--line);color:var(--ink)}
+.pill.ok{background:#187A4C;color:#fff}
+.pill.bad{background:#C93C63;color:#fff}
+.pill.warn{background:#F2B632;color:#16204A}
+.item.st-ok,.item.st-bad,.item.st-warn{border-left:4px solid;padding-left:10px}
+.item.st-ok{border-left-color:#187A4C}
+.item.st-bad{border-left-color:#C93C63}
+.item.st-warn{border-left-color:#F2B632}
+.credit{margin-top:4px;font-size:.9rem;color:var(--muted)}
+.credit b{color:var(--ink)}
+.sched{margin-top:4px;font-size:.88rem}
+.sched summary{cursor:pointer;color:var(--owed)}
+.srow{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.pay{display:flex;gap:6px;margin-top:6px}
+.pay input{width:auto;flex:1;min-width:0;padding:6px 10px;font-size:.9rem}
+.pay button,.rem button{font:inherit;font-size:.85rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.rem{margin-top:8px}
+.bk{display:flex;gap:8px;flex-wrap:wrap}
+.backup{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.backup summary{cursor:pointer;font-weight:600}
+.hint{color:var(--muted);font-size:.9rem}
+.filters{margin-bottom:12px;align-items:center}
+.chkl{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.chkl input{width:auto;margin:0}
+.msgbox{width:100%;margin-top:8px;font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+.authbox{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.authbox form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px}
+.authbox h2{margin:0}
+input[type=password]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.who{color:var(--muted);font-size:.9rem;margin:-12px 0 16px}
+.migrate{background:var(--surface);border:1px dashed var(--warm);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:.9rem}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button">Mavzu</button>
+<section id="auth" class="authbox" hidden>
+  <form id="authForm" autocomplete="on">
+    <h2>Kirish</h2>
+    <p class="hint">Ma’lumotlaringiz shu hisobga serverda saqlanadi.</p>
+    <input type="text" id="au" placeholder="Foydalanuvchi nomi" aria-label="Foydalanuvchi nomi" autocomplete="username" maxlength="32">
+    <input type="password" id="ap" placeholder="Parol (kamida 8 belgi)" aria-label="Parol" autocomplete="current-password" maxlength="100">
+    <p class="err" id="authMsg"></p>
+    <button class="add" type="submit">Kirish</button>
+    <button class="lnk" type="button" id="regBtn">Ro’yxatdan o’tish</button>
+  </form>
+</section>
+<main id="app" hidden>
+  <h1>Qarz daftari</h1>
+  <p class="sub">Kim kimga qancha qarz ekanini yozib boring.</p>
+  <p class="who"><b id="who"></b> · <span id="sync"></span> · <button type="button" class="lnk" id="logout">Chiqish</button></p>
+  <div class="migrate" id="migrate" hidden><span id="migrateTxt"></span> <button type="button" class="lnk" id="migrateBtn">Serverga ko’chirish</button></div>
+
+  <section class="balance" aria-live="polite">
+    <div>Umumiy hisob</div>
+    <div class="big" id="net">0 so’m</div>
+    <div class="row">
+      <div>Menga qarz<b class="pos" id="owed">0</b></div>
+      <div>Men qarzdorman<b class="neg" id="owe">0</b></div>
+    </div>
+    <div class="row month">
+      <div>Shu oygacha to’lashim kerak<b class="neg" id="mOwe">0</b></div>
+      <div>Shu oygacha menga qaytishi kerak<b class="pos" id="mOwed">0</b></div>
+    </div>
+  </section>
+
+  <form id="f" autocomplete="off">
+    <div class="dir" role="radiogroup" aria-label="Qarz yo’nalishi">
+      <label><input type="radio" name="dir" value="owed" checked><span>Menga qarz</span></label>
+      <label><input type="radio" name="dir" value="owe"><span>Men qarzdorman</span></label>
+    </div>
+    <div class="two">
+      <input type="text" id="name" placeholder="Ismi" aria-label="Ismi" maxlength="40">
+      <input type="number" id="sum" placeholder="Miqdor (so’m)" aria-label="Miqdor" min="1" inputmode="numeric">
+    </div>
+    <input type="text" id="note" placeholder="Izoh (masalan, tushlik uchun)" aria-label="Izoh" maxlength="80">
+    <div class="two"><label class="dl">Olingan sana<input type="date" id="taken" min="2000-01-01" max="2100-12-31"></label><label class="dl">Qaytarish muddati (ixtiyoriy)<input type="date" id="due" min="2000-01-01" max="2100-12-31"></label></div>
+    <label class="dl">Kredit bo’lsa: necha oyga bo’lib to’lanadi (ixtiyoriy, birinchi to’lov 1 oydan keyin)<input type="number" id="months" min="2" max="120" inputmode="numeric" placeholder="masalan, 12"></label>
+    <p class="err" id="err"></p>
+    <button class="add" type="submit">Qarz qo’shish</button>
+  </form>
+
+  <div class="two filters">
+    <input type="text" id="q" placeholder="Ism bo’yicha qidirish" aria-label="Ism bo’yicha qidirish">
+    <label class="chkl"><input type="checkbox" id="onlyLate"> Faqat muddati o’tganlar</label>
+  </div>
+  <div id="list"></div>
+
+  <details class="backup">
+    <summary>Zaxira nusxa</summary>
+    <p class="hint">“Nusxa olish”ni bosing va chiqqan matnni Telegramdagi “Saqlangan xabarlar”ga yoki eslatmalarga joylang. Tiklash uchun shu matnni pastdagi maydonga qo’yib, “Tiklash”ni bosing.</p>
+    <div class="rem bk">
+      <button type="button" id="bk-export">Nusxa olish</button>
+      <button type="button" id="bk-import">Tiklash</button>
+    </div>
+    <textarea id="bk-text" class="msgbox" rows="4" aria-label="Zaxira matni"></textarea>
+    <p class="err" id="bk-msg"></p>
+  </details>
+</main>
+
+<script>
+var KEY = "qarz-daftari-v1";
+function dayStr(d) {
+  var m = d.getMonth() + 1, k = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (k < 10 ? "0" : "") + k;
+}
+function rem(i) { return i.paid ? 0 : Math.max(0, i.sum - (i.pays || 0)); }
+function addMonths(s, k) {
+  var p = s.split("-"), y = +p[0], m = +p[1], d = +p[2];
+  var t = new Date(y, m - 1 + k, 1);
+  t.setDate(Math.min(d, new Date(y, m + k, 0).getDate()));
+  return dayStr(t);
+}
+function monthly(i) { return Math.ceil(i.sum / i.months); }
+function inst(i) {
+  var out = [], mp = monthly(i), start = dayStr(new Date(i.ts)), prev = 0;
+  for (var k = 1; k <= i.months; k++) {
+    var cum = k === i.months ? i.sum : Math.min(i.sum, mp * k);
+    out.push({ k: k, date: addMonths(start, k), amt: cum - prev, cum: cum });
+    prev = cum;
+  }
+  return out;
+}
+function daysTo(s) { return Math.round((new Date(s + "T12:00:00") - new Date(dayStr(new Date()) + "T12:00:00")) / 86400000); }
+function instCls(x, pays) { return x.cum <= pays ? "ok" : daysTo(x.date) < 0 ? "bad" : daysTo(x.date) <= 7 ? "warn" : ""; }
+function status(i) {
+  if (i.paid || rem(i) <= 0) return "ok";
+  if (i.months) {
+    var r = "";
+    inst(i).forEach(function (x) {
+      var c = instCls(x, i.pays || 0);
+      if (c === "bad") r = "bad"; else if (c === "warn" && r !== "bad") r = "warn";
+    });
+    return r;
+  }
+  if (i.due) { var d = daysTo(i.due); return d < 0 ? "bad" : d <= 7 ? "warn" : ""; }
+  return "";
+}
+function monthDue(i) {
+  if (i.paid) return 0;
+  var n = new Date(), end = dayStr(new Date(n.getFullYear(), n.getMonth() + 1, 0));
+  if (i.months) {
+    var need = 0;
+    inst(i).forEach(function (x) { if (x.date <= end) need = x.cum; });
+    return Math.max(0, need - (i.pays || 0));
+  }
+  return i.due && i.due <= end ? rem(i) : 0;
+}
+function creditHtml(i) {
+  if (!i.months) return "";
+  var s = inst(i), pays = i.pays || 0, next = null;
+  s.forEach(function (x) { if (!next && x.cum > pays) next = x; });
+  var head = '<div class="credit">Kredit: ' + i.months + ' oy · oyiga <b>' + fmt(monthly(i)) + '</b> so’m' +
+    (next && !i.paid ? ' · keyingisi: <b>' + next.date + '</b> (' + fmt(next.cum - pays) + ' so’m)' : '') + '</div>';
+  var rows = s.map(function (x) {
+    var c = instCls(x, pays);
+    var tx = c === "ok" ? "to’langan" : c === "bad" ? "to’lash kerak" : c === "warn" ? "vaqti yaqin" : "kutilmoqda";
+    return '<div class="srow"><span>' + x.k + '. ' + x.date + '</span><span>' + fmt(x.amt) + '</span><span class="pill ' + c + '">' + tx + '</span></div>';
+  }).join("");
+  return head + '<details class="sched"><summary>Oyma-oy jadval</summary>' + rows + '</details>';
+}
+var items = [];
+
+function fmt(n) { return Math.round(n).toLocaleString("ru-RU").replace(/\u00a0/g, " "); }
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function ago(ts) {
+  var d = Math.floor((Date.now() - ts) / 86400000);
+  return d <= 0 ? "bugun" : d + " kun oldin";
+}
+
+function render() {
+  var owed = 0, owe = 0, mOwed = 0, mOwe = 0, groups = {};
+  items.forEach(function (it) {
+    var k = it.name.toLowerCase();
+    (groups[k] = groups[k] || { name: it.name, list: [] }).list.push(it);
+    if (it.dir === "owed") owed += rem(it); else owe += rem(it);
+    if (it.dir === "owed") mOwed += monthDue(it); else mOwe += monthDue(it);
+  });
+  var net = owed - owe;
+  var netEl = document.getElementById("net");
+  netEl.textContent = (net > 0 ? "+" : net < 0 ? "−" : "") + fmt(Math.abs(net)) + " so’m";
+  document.getElementById("owed").textContent = fmt(owed);
+  document.getElementById("owe").textContent = fmt(owe);
+  document.getElementById("mOwe").textContent = fmt(mOwe);
+  document.getElementById("mOwed").textContent = fmt(mOwed);
+
+  var keys = Object.keys(groups);
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var onlyLate = document.getElementById("onlyLate").checked, tdy = dayStr(new Date());
+  function lateOf(k) {
+    return groups[k].list.some(function (i) { return !i.paid && i.due && i.due < tdy; }) ? 0 : 1;
+  }
+  var hadAny = keys.length > 0;
+  keys = keys.filter(function (k) {
+    if (q && k.indexOf(q) < 0) return false;
+    if (onlyLate && lateOf(k) !== 0) return false;
+    return true;
+  });
+  if (!keys.length) {
+    document.getElementById("list").innerHTML = '<div class="empty">' + (hadAny ? "Hech narsa topilmadi." : "Hozircha qarz yo’q. Yuqoridagi shaklga birinchi yozuvni kiriting.") + '</div>';
+    return;
+  }
+
+  // Hazil unvonlari
+  var loyal = null, loyalCount = 0, waiting = null, waitingTs = Infinity;
+  keys.forEach(function (k) {
+    var g = groups[k];
+    var back = g.list.filter(function (i) { return i.dir === "owed" && i.paid; }).length;
+    if (back > loyalCount) { loyalCount = back; loyal = k; }
+    g.list.forEach(function (i) {
+      if (i.dir === "owed" && !i.paid && i.ts < waitingTs && Date.now() - i.ts > 7 * 86400000) { waitingTs = i.ts; waiting = k; }
+    });
+  });
+
+  var html = "<h2>Odamlar</h2>";
+  keys.sort(function (a, b) { return lateOf(a) - lateOf(b) || (a < b ? -1 : a > b ? 1 : 0); }).forEach(function (k) {
+    var g = groups[k], bal = 0;
+    g.list.forEach(function (i) { bal += i.dir === "owed" ? rem(i) : -rem(i); });
+    var badges = "";
+    if (k === loyal) badges += '<span class="badge">Eng sodiq qarzdor</span>';
+    if (k === waiting) badges += '<span class="badge">Eng uzoq kutilgan</span>';
+    var cls = bal > 0 ? "pos" : bal < 0 ? "neg" : "";
+    var label = bal > 0 ? "sizga qarz: " + fmt(bal) : bal < 0 ? "siz qarzdor: " + fmt(-bal) : "hisob teng";
+    html += '<article class="person"><header><h3>' + esc(g.name) + badges + '</h3><span class="amt ' + cls + '">' + label + '</span></header>' + (bal > 0 ? '<div class="rem"><button type="button" data-a="remind" data-name="' + encodeURIComponent(g.name) + '">Eslatma matni</button></div>' : "");
+    g.list.slice().sort(function (a, b) { return b.ts - a.ts; }).forEach(function (i) {
+      var st = status(i);
+      var stTxt = { ok: "to’langan", bad: "to’lash kerak", warn: "vaqti yaqin" }[st];
+      html += '<div class="item' + (i.paid ? " paid" : "") + ' st-' + st + '"><div class="main"><div class="t">' +
+        (i.dir === "owed" ? "Menga: " : "Menda: ") + fmt(i.sum) + " so’m" +
+        (i.pays && !i.paid ? " (qoldi: " + fmt(rem(i)) + ")" : "") +
+        (i.note ? " · " + esc(i.note) : "") + '</div><div class="d">' + "olingan " + dayStr(new Date(i.ts)) + " (" + ago(i.ts) + ")" +
+        (i.due ? " · muddat: " + esc(i.due) : "") +
+        (stTxt ? ' · <span class="pill ' + st + '">' + stTxt + '</span>' : "") +
+        (i.paid ? " · qaytarilgan" : "") + '</div>' + creditHtml(i) +
+        (i.pays ? '<div class="paidline">To’langan: <b>' + fmt(i.pays) + '</b> so’m · <button type="button" class="lnk" data-a="editpay" data-id="' + i.id + '">Tuzatish</button></div>' : "") +
+        (i.paid ? "" : '<div class="pay"><input type="number" min="1" inputmode="numeric" placeholder="Qisman to’lov" aria-label="Qisman to’lov miqdori" id="p' + i.id + '"><button type="button" data-a="pay" data-id="' + i.id + '">To’lash</button></div>') +
+        '</div><div class="acts">' +
+        '<button type="button" data-a="toggle" data-id="' + i.id + '">' + (i.paid ? "Qaytarish" : "Qaytarildi") + '</button>' +
+        '<button type="button" data-a="del" data-id="' + i.id + '" aria-label="O’chirish">O’chirish</button></div></div>';
+    });
+    html += "</article>";
+  });
+  document.getElementById("list").innerHTML = html;
+}
+
+document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = document.getElementById("name").value.trim();
+  var sum = parseFloat(document.getElementById("sum").value);
+  var note = document.getElementById("note").value.trim();
+  var dir = document.querySelector('input[name="dir"]:checked').value;
+  var err = document.getElementById("err");
+  if (!name) { err.textContent = "Ismni kiriting."; return; }
+  if (!(sum > 0)) { err.textContent = "Miqdorni 0 dan katta son bilan kiriting."; return; }
+  var dueV = document.getElementById("due").value, takenV = document.getElementById("taken").value;
+  function badYear(s) { var y = parseInt(String(s).slice(0, 4), 10); return s && (y < 2000 || y > 2100); }
+  if (badYear(dueV) || badYear(takenV)) { err.textContent = "Sana noto’g’ri: yil 2000 va 2100 orasida bo’lsin."; return; }
+  var monthsRaw = document.getElementById("months").value, monthsV = parseInt(monthsRaw, 10);
+  if (monthsRaw && !(monthsV >= 2 && monthsV <= 120)) { err.textContent = "Oylar soni 2 dan 120 gacha bo’lsin."; return; }
+  err.textContent = "";
+  items.push({ id: Date.now() + "" + Math.floor(Math.random() * 1000), name: name, sum: sum, note: note, dir: dir, paid: false, pays: 0, months: (monthsV >= 2 ? monthsV : 0), due: document.getElementById("due").value, ts: (document.getElementById("taken").value ? new Date(document.getElementById("taken").value + "T12:00:00").getTime() : Date.now()) });
+  save();
+  document.getElementById("name").value = "";
+  document.getElementById("sum").value = "";
+  document.getElementById("note").value = "";
+  document.getElementById("due").value = "";
+  document.getElementById("months").value = "";
+  document.getElementById("taken").value = dayStr(new Date());
+  render();
+});
+
+document.getElementById("list").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-a]");
+  if (!b) return;
+  var a = b.getAttribute("data-a"), id = b.getAttribute("data-id");
+  if (a === "remind") { remind(b); return; }
+  if (a === "editpay") {
+    var it = items.filter(function (x) { return x.id === id; })[0];
+    b.parentNode.innerHTML = 'To’langan jami: <input type="number" min="0" id="ep' + id + '" value="' + (it.pays || 0) + '"> <button type="button" class="lnk" data-a="setpays" data-id="' + id + '">Saqlash</button>';
+    document.getElementById("ep" + id).focus();
+    return;
+  }
+  if (a === "setpays") {
+    var v2 = parseFloat(document.getElementById("ep" + id).value);
+    if (!(v2 >= 0)) return;
+    items.forEach(function (i) { if (i.id === id) { i.pays = v2; i.paid = v2 >= i.sum; } });
+    save(); render(); return;
+  }
+  if (a === "del") {
+    items = items.filter(function (i) { return i.id !== id; });
+  } else if (a === "pay") {
+    var inp = document.getElementById("p" + id), v = parseFloat(inp.value);
+    if (!(v > 0)) { inp.focus(); return; }
+    items.forEach(function (i) {
+      if (i.id === id) { i.pays = (i.pays || 0) + v; if (i.pays >= i.sum) i.paid = true; }
+    });
+  } else {
+    items.forEach(function (i) { if (i.id === id) { i.paid = !i.paid; if (!i.paid) i.pays = 0; } });
+  }
+  save();
+  render();
+});
+
+function remind(b) {
+  var name = decodeURIComponent(b.getAttribute("data-name")), total = 0;
+  items.forEach(function (i) { if (i.name.toLowerCase() === name.toLowerCase() && i.dir === "owed") total += rem(i); });
+  var text = "Salom, " + name + "! Eslatib qo’yay: sizdan " + fmt(total) + " so’m qarzim qolgan. Qulay paytda qaytarsangiz, rahmat!";
+  var box = b.parentNode.querySelector("textarea");
+  if (!box) {
+    box = document.createElement("textarea");
+    box.readOnly = true; box.rows = 3; box.className = "msgbox";
+    b.parentNode.appendChild(box);
+  }
+  box.value = text; box.select();
+  try { navigator.clipboard.writeText(text).then(function () { b.textContent = "Nusxalandi"; }, function () {}); } catch (err) {}
+}
+
+document.getElementById("theme").addEventListener("click", function () {
+  var r = document.documentElement;
+  var dark = r.getAttribute("data-theme") === "dark" ||
+    (!r.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  r.setAttribute("data-theme", dark ? "light" : "dark");
+});
+
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("onlyLate").addEventListener("change", render);
+
+var bkText = document.getElementById("bk-text"), bkMsg = document.getElementById("bk-msg"), restoreArmed = false;
+document.getElementById("bk-export").addEventListener("click", function () {
+  bkText.value = JSON.stringify({ app: "qarz-daftari", items: items });
+  bkText.select();
+  bkMsg.style.color = "var(--muted)";
+  bkMsg.textContent = "Matn tayyor. Nusxalab, xavfsiz joyga saqlang.";
+  try { navigator.clipboard.writeText(bkText.value).then(function () { bkMsg.textContent = "Nusxalandi. Endi xavfsiz joyga saqlang."; }, function () {}); } catch (e) {}
+});
+document.getElementById("bk-import").addEventListener("click", function () {
+  try {
+    var d = JSON.parse(bkText.value);
+    var ok = d && d.app === "qarz-daftari" && Array.isArray(d.items) && d.items.every(function (i) {
+      return i && typeof i.name === "string" && typeof i.sum === "number" && typeof i.id === "string";
+    });
+    if (!ok) throw new Error("bad");
+    if (items.length && !restoreArmed) {
+      restoreArmed = true;
+      bkMsg.style.color = "var(--owe)";
+      bkMsg.textContent = "Diqqat: tiklash hozirgi yozuvlarni almashtiradi. Davom etish uchun “Tiklash”ni yana bir marta bosing.";
+      return;
+    }
+    items = d.items; restoreArmed = false; save(); render();
+    bkMsg.style.color = "var(--muted)";
+    bkMsg.textContent = d.items.length + " ta yozuv tiklandi.";
+  } catch (e) {
+    restoreArmed = false;
+    bkMsg.style.color = "var(--owe)";
+    bkMsg.textContent = "Matn noto’g’ri. Zaxira matni to’liq ko’chirilganini tekshiring.";
+  }
+});
+
+document.getElementById("taken").value = dayStr(new Date());
+var me = null, saveTimer = null;
+function $(id) { return document.getElementById(id); }
+function api(method, url, body) {
+  return fetch(url, {
+    method: method, credentials: "same-origin",
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      if (!r.ok) { var e = new Error(d.error || "Xatolik"); e.status = r.status; throw e; }
+      return d;
+    });
+  });
+}
+function setSync(t, bad) { $("sync").textContent = t; $("sync").style.color = bad ? "var(--owe)" : ""; }
+function save() {
+  setSync("Saqlanmoqda…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    api("PUT", "/api/items", { items: items })
+      .then(function () { setSync("Serverga saqlandi"); })
+      .catch(function (e) { if (e.status === 401) showAuth(""); setSync("Saqlanmadi: " + e.message, true); });
+  }, 400);
+}
+function showAuth(msg) {
+  me = null; $("app").hidden = true; $("auth").hidden = false;
+  $("authMsg").textContent = msg || "";
+}
+function localItems() {
+  try { var r = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(r) ? r : []; } catch (e) { return []; }
+}
+function offerMigrate() {
+  var li = localItems();
+  $("migrate").hidden = !(li.length && !items.length);
+  $("migrateTxt").textContent = "Bu brauzerda " + li.length + " ta eski yozuv bor.";
+}
+function loadItems() {
+  return api("GET", "/api/items").then(function (d) {
+    items = d.items || [];
+    $("auth").hidden = true; $("app").hidden = false;
+    $("who").textContent = me; setSync("Serverdan yuklandi");
+    offerMigrate(); render();
+  });
+}
+function authSubmit(mode) {
+  $("authMsg").textContent = "";
+  api("POST", "/api/" + mode, { username: $("au").value, password: $("ap").value })
+    .then(function (d) { me = d.username; $("ap").value = ""; return loadItems(); })
+    .catch(function (e) { $("authMsg").textContent = e.message; });
+}
+$("authForm").addEventListener("submit", function (e) { e.preventDefault(); authSubmit("login"); });
+$("regBtn").addEventListener("click", function () { authSubmit("register"); });
+$("logout").addEventListener("click", function () {
+  api("POST", "/api/logout").catch(function () {}).then(function () { items = []; showAuth(""); });
+});
+$("migrateBtn").addEventListener("click", function () {
+  items = localItems(); save(); render(); $("migrate").hidden = true;
+});
+function boot() {
+  $("taken").value = dayStr(new Date());
+  api("GET", "/api/me")
+    .then(function (d) { me = d.username; return loadItems(); })
+    .catch(function (e) { showAuth(e.status === 401 ? "" : "Server bilan bog’lanib bo’lmadi. Birozdan keyin urinib ko’ring."); });
+}
+boot();
+</script>
+</body>
+</html>
